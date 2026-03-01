@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Habit Tracker" />
+    <title>Mobile Habit Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Mobile Habit Tracker","short_name":"Habits","lang":"ru","start_url":".","display":"standalone","background_color":"#f5f7fb","theme_color":"#4f46e5","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22192%22 height=%22192%22 viewBox=%220 0 192 192%22%3E%3Crect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%234f46e5%22/%3E%3Cpath d=%22M52 98l28 28 60-60%22 stroke=%22white%22 stroke-width=%2216%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Трекер привычек</p>
+          <h1>Mobile Habit Tracker</h1>
+        </div>
+        <button id="theme-toggle" class="icon-btn" aria-label="Сменить тему">🌙</button>
+      </header>
+
+      <main class="tabs-content">
+        <section id="tab-today" class="tab-panel active" data-tab="today">
+          <article class="card streak-card">
+            <p>Текущий стрик</p>
+            <h2><span id="streak-value">0</span> дней 🔥</h2>
+            <small id="today-date"></small>
+          </article>
+
+          <article class="card">
+            <div class="section-head">
+              <h3>Сегодняшний чек-лист</h3>
+            </div>
+            <ul id="today-habits" class="habit-list"></ul>
+            <button id="mark-day-btn" class="btn btn-primary">Отметить день</button>
+            <p class="hint">Отметьте нужные привычки и зафиксируйте прогресс за день.</p>
+          </article>
+        </section>
+
+        <section id="tab-habits" class="tab-panel" data-tab="habits">
+          <article class="card">
+            <div class="section-head">
+              <h3>Мои привычки</h3>
+              <span id="habit-counter" class="badge">0 / 4</span>
+            </div>
+            <ul id="habits-list" class="habit-list"></ul>
+            <button id="open-add-habit" class="btn btn-primary">+ Добавить привычку</button>
+          </article>
+        </section>
+
+        <section id="tab-stats" class="tab-panel" data-tab="stats">
+          <article class="card">
+            <h3>Базовая статистика</h3>
+            <div class="stats-grid">
+              <div>
+                <p class="muted">За 7 дней</p>
+                <strong id="stats-7">0%</strong>
+              </div>
+              <div>
+                <p class="muted">За 30 дней</p>
+                <strong id="stats-30">0%</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="card premium-teaser" id="premium-teaser">
+            <h3>Премиум</h3>
+            <p>Аналитика за год, экспорт данных, без рекламы и без лимита привычек.</p>
+            <button id="open-paywall" class="btn btn-primary">Разблокировать за 399 ₽</button>
+            <button id="open-activation" class="btn btn-ghost">Ввести код активации</button>
+          </article>
+
+          <article class="card" id="premium-tools" hidden>
+            <h3>Премиум-инструменты</h3>
+            <div class="stats-grid">
+              <div>
+                <p class="muted">За 90 дней</p>
+                <strong id="stats-90">0%</strong>
+              </div>
+              <div>
+                <p class="muted">За 365 дней</p>
+                <strong id="stats-365">0%</strong>
+              </div>
+            </div>
+            <button id="export-json" class="btn">Экспорт JSON</button>
+            <button id="export-csv" class="btn">Экспорт CSV</button>
+          </article>
+
+          <article id="ad-card" class="card" hidden>
+            <h3>Реклама</h3>
+            <div id="yandex_rtb" class="ad-slot">Здесь будет реклама Яндекс РСЯ</div>
+            <p class="hint">Поддержите проект: <a href="https://yoomoney.ru/to/your-donate-placeholder" target="_blank" rel="noopener noreferrer">донат разработчику</a>.</p>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-tabs" aria-label="Навигация">
+        <button class="tab-btn active" data-target="today"><span>📅</span><small>Сегодня</small></button>
+        <button class="tab-btn" data-target="habits"><span>✅</span><small>Привычки</small></button>
+        <button class="tab-btn" data-target="stats"><span>📊</span><small>Статистика</small></button>
+      </nav>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" hidden>
+      <div id="add-modal" class="modal" hidden>
+        <h3>Новая привычка</h3>
+        <label class="field">
+          Название привычки
+          <input id="habit-name-input" type="text" maxlength="60" placeholder="Например, 10 минут чтения" />
+        </label>
+        <div class="modal-actions">
+          <button class="btn" data-close-modal>Отмена</button>
+          <button id="save-habit-btn" class="btn btn-primary">Сохранить</button>
+        </div>
+      </div>
+
+      <div id="activation-modal" class="modal" hidden>
+        <h3>Активация Премиум</h3>
+        <p>Введите код, полученный после оплаты.</p>
+        <label class="field">
+          Код активации
+          <input id="activation-input" type="text" placeholder="PREMIUM2026RUS" />
+        </label>
+        <div class="modal-actions">
+          <button class="btn" data-close-modal>Закрыть</button>
+          <button id="activate-premium-btn" class="btn btn-primary">Активировать</button>
+        </div>
+      </div>
+
+      <div id="paywall-modal" class="modal" hidden>
+        <h3>Доступно в Премиум</h3>
+        <p>В бесплатной версии доступно до 4 привычек. Разблокируйте полный доступ за 399 ₽.</p>
+        <ul>
+          <li>Неограниченные привычки</li>
+          <li>Расширенная статистика 90/365 дней</li>
+          <li>Экспорт JSON/CSV и без рекламы</li>
+        </ul>
+        <div class="modal-actions wrap">
+          <a class="btn btn-primary" href="https://your-russian-mediator.ru/buy-habit-premium" target="_blank" rel="noopener noreferrer">Разблокировать Премиум</a>
+          <button id="paywall-activation-btn" class="btn">Ввести код активации</button>
+          <button class="btn btn-ghost" data-close-modal>Позже</button>
+        </div>
+      </div>
+    </div>
+
+    <script async src="https://yandex.ru/ads.js"></script>
+  </body>
+</html>
